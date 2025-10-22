@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cliente — Gerenciador de Tarefas</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#0e1320;color:#f1f5f9;margin:0;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;background:#1e293b;padding:10px 20px;border-radius:10px}
+.container{margin-top:20px;max-width:800px;margin-inline:auto;background:#1e293b;padding:20px;border-radius:10px}
+input,select,button{padding:8px;border:none;border-radius:6px}
+input,select{width:100%;margin-bottom:10px;background:#0f172a;color:#f1f5f9}
+button{background:#7c3aed;color:white;cursor:pointer}
+.task{background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px}
+.status{font-size:12px;padding:4px 6px;border-radius:4px;display:inline-block;margin-top:6px}
+.done{background:#16a34a33;color:#16a34a}
+.processing{background:#fbbf2433;color:#fbbf24}
+.wait{background:#64748b33;color:#94a3b8}
+</style>
+</head>
+<body>
+<header>
+<h1>Cliente — Estação 01</h1>
+<button onclick="syncServer()">Enviar ao Servidor</button>
+</header>
+<div class="container">
+<h2>Criar nova tarefa</h2>
+<input id="titulo" placeholder="Título da tarefa">
+<select id="prioridade">
+<option>Baixa</option>
+<option>Normal</option>
+<option>Alta</option>
+</select>
+<button onclick="addTask()">Adicionar</button>
+
+
+<h2 style="margin-top:20px">Tarefas</h2>
+<div id="lista"></div>
+</div>
+
+
+<script>
+const lista=document.getElementById('lista');
+const tasks=[];
+
+
+function render(){
+lista.innerHTML='';
+tasks.forEach((t,i)=>{
+lista.innerHTML+=`<div class='task'><b>${t.titulo}</b><br>Prioridade: ${t.prioridade}<br><span class='status ${t.status}'>${t.status}</span><br><button onclick='processar(${i})'>Processar</button></div>`;
+});
+}
+function addTask(){
+const titulo=document.getElementById('titulo').value.trim();
+const prioridade=document.getElementById('prioridade').value;
+if(!titulo) return alert('Digite o título');
+tasks.push({titulo,prioridade,status:'wait'});
+document.getElementById('titulo').value='';
+render();
+}
+function processar(i){
+tasks[i].status='processing';render();setTimeout(()=>{tasks[i].status='done';render();},1500);
+}
+function syncServer(){
+localStorage.setItem('tarefasCliente',JSON.stringify(tasks));
+alert('Tarefas enviadas ao servidor!');
+}
+</script>
+</body>
+</html>
